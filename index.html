@@ -1318,7 +1318,10 @@
 				return;
 			}
 
-			const scriptURL = 'https://script.google.com/macros/s/AKfycbysDMoDD18Dm1GBK8k4BzI28AeabmtJEELrhByQU5yo75NO5_-0ozT1QpptioS5SmGM/exec'; // Paste your URL here
+			const scriptURL = 'https://script.google.com/macros/s/AKfycbyESSrfR6smVf9UctBC-rhMjjsX7YTnA4Pp2VVdKG5sTzuLVYdMbaQWNPleXFEZnQWc/exec';
+
+			// Capture the message value explicitly
+			const messageValue = document.getElementById('revMessage').value.trim();
 
 			const formData = {
 				timestamp: new Date().toLocaleString(),
@@ -1327,24 +1330,38 @@
 				wantsFeedback: feedbackRequested,
 				name: document.getElementById('revName').value || "Anonymous",
 				contact: document.getElementById('revEmail').value || "N/A",
-				message: document.getElementById('revMessage').value || "N/A"
+				message: messageValue || "No specific message left" // This ensures it's never empty
 			};
 
-			// Show loading state or disable button
 			const submitBtn = this.querySelector('button[type="submit"]');
 			submitBtn.innerText = "Sending...";
+			submitBtn.disabled = true; // Prevent double clicks
 
 			fetch(scriptURL, {
 				method: 'POST',
+				mode: 'no-cors', // Added for Google Script stability
 				body: JSON.stringify(formData)
 			})
-				.then(response => {
-					document.getElementById('successMsg').style.display = 'block';
+				.then(() => {
+					// SUCCESS: UI Changes
+					document.getElementById('jsFormReview').style.display = 'none';
+					document.querySelector('.modal-titleblock').style.display = 'none';
+					document.querySelector('.star-rating-wrapper').style.display = 'none';
+
+					const successNotice = document.getElementById('successMsg');
+					successNotice.style.display = 'block';
+					successNotice.style.textAlign = 'center';
+					successNotice.innerHTML = "<h3 style='color:#c9a35e'>Thank You!</h3><p>Your vibes have been recorded.</p>";
+
 					setTimeout(() => {
-						$('#modalReview').modal('hide'); // Closes Bootstrap modal
-					}, 2000);
+						$('#modalReview').modal('hide');
+					}, 3000);
 				})
-				.catch(error => alert('Error submitting form. Please try again.'));
+				.catch(error => {
+					alert('Error! Check your connection.');
+					submitBtn.innerText = "Submit Rating";
+					submitBtn.disabled = false;
+				});
 		});
 
 		$(window).on('load', function () {
